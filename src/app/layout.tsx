@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
 import { cn } from "@/lib/utils";
 import LocaleProvider from "@/providers/localeProvider";
+import { Analytics } from "@vercel/analytics/next";
+import type { Metadata } from "next";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -23,6 +24,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => (
   >
     <body className="flex min-h-full flex-col bg-[#fafafa] font-sans text-[#1f2937]">
       <LocaleProvider>{children}</LocaleProvider>
+      <Analytics />
     </body>
   </html>
 );
