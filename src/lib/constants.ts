@@ -11,7 +11,9 @@ export const EVENT = {
   admin: {
     name: "Dr. Pradeep Arya",
     phone: "+91 78294 62027",
-    phoneTel: "+917829462027",
+    /** WhatsApp click-to-chat (wa.me) for Dr. Pradeep Arya */
+    whatsappUrl:
+      "https://wa.me/917829462027?text=Namaste%20Dr.%20Pradeep%20Arya%2C%20I%20have%20a%20query%20about%20VBYLD%20MP%20State%20Championship.",
   },
 } as const;
 

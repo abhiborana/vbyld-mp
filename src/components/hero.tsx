@@ -45,8 +45,14 @@ const Hero = () => {
             </a>
           </Button>
           <Button variant="secondary" asChild>
-            <a href={`tel:${EVENT.admin.phoneTel}`}>
-              {interpolate(t.hero.callCta, { name: EVENT.admin.name })}
+            <a
+              href={EVENT.admin.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {interpolate(t.hero.adminWhatsappCta, {
+                name: EVENT.admin.name,
+              })}
             </a>
           </Button>
         </div>

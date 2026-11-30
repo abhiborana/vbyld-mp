@@ -18,7 +18,7 @@ export const dictionaries = {
       line2: "SHAPE VIKSIT BHARAT.",
       support: "Madhya Pradesh State Championship Round — {dates}, {city}.",
       whatsappCta: "Join official WhatsApp",
-      callCta: "Call {name}",
+      adminWhatsappCta: "WhatsApp {name}",
     },
     overview: {
       badge: "State championship",
@@ -88,7 +88,7 @@ export const dictionaries = {
       trigger: "Ask VBYLD",
       title: "VBYLD assistant",
       intro:
-        "Ask about dates, teams, downloads, or WhatsApp. For anything else, contact {name} at {phone}.",
+        "Ask about dates, teams, downloads, or WhatsApp. For anything else, WhatsApp {name} ({phone}).",
       empty:
         "Try: “When is the MP state championship?” or “Who is selected from Bhopal?”",
       placeholder: "Ask a question…",
@@ -136,7 +136,7 @@ export const dictionaries = {
       line2: "विकसित भारत गढ़ें।",
       support: "मध्य प्रदेश राज्य चैंपियनशिप राउंड — {dates}, {city}।",
       whatsappCta: "आधिकारिक व्हाट्सऐप से जुड़ें",
-      callCta: "{name} को कॉल करें",
+      adminWhatsappCta: "{name} को व्हाट्सऐप करें",
     },
     overview: {
       badge: "राज्य चैंपियनशिप",
@@ -203,7 +203,7 @@ export const dictionaries = {
       trigger: "वीबीवाईएलडी से पूछें",
       title: "वीबीवाईएलडी सहायक",
       intro:
-        "तिथियाँ, टीमें, डाउनलोड या व्हाट्सऐप के बारे में पूछें। अन्य जानकारी के लिए {name} से {phone} पर संपर्क करें।",
+        "तिथियाँ, टीमें, डाउनलोड या व्हाट्सऐप के बारे में पूछें। अन्य जानकारी के लिए {name} को व्हाट्सऐप करें ({phone})।",
       empty: "कोशिश करें: “म.प्र. राज्य चैंपियनशिप कब है?” या “भोपाल से कौन चयनित है?”",
       placeholder: "अपना प्रश्न लिखें…",
       send: "भेजें",

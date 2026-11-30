@@ -27,9 +27,11 @@ const SiteFooter = () => {
           {t.footer.admin}: {EVENT.admin.name} ·{" "}
           <a
             className="underline hover:text-[#f15b43]"
-            href={`tel:${EVENT.admin.phoneTel}`}
+            href={EVENT.admin.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            {EVENT.admin.phone}
+            WhatsApp {EVENT.admin.phone}
           </a>
         </div>
       </div>

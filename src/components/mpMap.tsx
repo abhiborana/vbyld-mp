@@ -126,13 +126,30 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
                 isSelected && "fill-[#f15b43]",
               );
 
+              const centroid = pathGen.centroid(
+                feature as GeoPermissibleObjects,
+              );
+              const [cx, cy] = centroid;
+              const label = feature.properties.name;
+              const shortLabel =
+                label.length > 10 ? `${label.slice(0, 9)}…` : label;
+
               if (!hasTeams) {
                 return (
-                  <path
-                    key={`${id}-${feature.properties.name}`}
-                    d={d}
-                    className={pathClass}
-                  />
+                  <g key={`${id}-${feature.properties.name}`}>
+                    <path d={d} className={pathClass} />
+                    {Number.isFinite(cx) && Number.isFinite(cy) ? (
+                      <text
+                        x={cx}
+                        y={cy}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                        className="pointer-events-none fill-[#081854]/45 text-[7px] font-semibold"
+                      >
+                        {shortLabel}
+                      </text>
+                    ) : null}
+                  </g>
                 );
               }
 
@@ -154,6 +171,20 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
                   }}
                 >
                   <path d={d} className={pathClass} />
+                  {Number.isFinite(cx) && Number.isFinite(cy) ? (
+                    <text
+                      x={cx}
+                      y={cy}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      className={cn(
+                        "pointer-events-none text-[7.5px] font-bold",
+                        isSelected ? "fill-white" : "fill-[#081854]",
+                      )}
+                    >
+                      {shortLabel}
+                    </text>
+                  ) : null}
                 </g>
               );
             })}

@@ -68,8 +68,12 @@ const EventInfo = () => {
           </CardDescription>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button asChild>
-              <a href={`tel:${EVENT.admin.phoneTel}`}>
-                {EVENT.admin.name} · {EVENT.admin.phone}
+              <a
+                href={EVENT.admin.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {EVENT.admin.name} · WhatsApp
               </a>
             </Button>
             <Button variant="secondary" asChild>
