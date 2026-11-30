@@ -8,7 +8,7 @@ export const POST = async (req: Request) => {
   const { messages }: { messages: UIMessage[] } = await req.json();
 
   const result = streamText({
-    model: google("gemini-2.5-flash-lite"),
+    model: google("gemini-3.5-flash-lite"),
     system: chatSystemPrompt,
     messages: await convertToModelMessages(messages),
   });

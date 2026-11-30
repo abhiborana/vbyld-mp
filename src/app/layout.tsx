@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
+import { cn } from "@/lib/utils";
 import LocaleProvider from "@/providers/localeProvider";
 import "./globals.css";
 
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
 };
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => (
-  <html lang="en" className={`${poppins.variable} h-full antialiased`}>
+  <html
+    lang="en"
+    className={cn(poppins.variable, "h-full font-sans antialiased")}
+  >
     <body className="flex min-h-full flex-col bg-[#fafafa] font-sans text-[#1f2937]">
       <LocaleProvider>{children}</LocaleProvider>
     </body>

@@ -2,23 +2,53 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { MessageCircle } from "lucide-react";
-import { useState } from "react";
+import { CopyIcon, MessageCircle, RefreshCcwIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import DicebearAvatar from "@/components/dicebearAvatar";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+} from "@/components/ui/message";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { EVENT } from "@/lib/constants";
 import { interpolate } from "@/lib/i18n/dictionaries";
+import { getVisitorName } from "@/lib/visitorStorage";
 import { useLocale } from "@/providers/localeProvider";
+
+const messageText = (message: {
+  parts: Array<{ type: string; text?: string }>;
+}) =>
+  message.parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text ?? "")
+    .join("");
 
 const ChatBot = () => {
   const { t } = useLocale();
   const [input, setInput] = useState("");
-  const { messages, sendMessage, status } = useChat({
+  const [visitorName, setVisitorName] = useState<string | null>(null);
+  const { messages, sendMessage, regenerate, status } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
 
+  useEffect(() => {
+    const sync = () => setVisitorName(getVisitorName());
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("vbyld-visitor-updated", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("vbyld-visitor-updated", sync);
+    };
+  }, []);
+
   const isBusy = status === "submitted" || status === "streaming";
+  const userSeed = visitorName?.trim() || "guest";
 
   return (
     <div id="ask" className="fixed right-4 bottom-4 z-50">
@@ -37,28 +67,71 @@ const ChatBot = () => {
                 phone: EVENT.admin.phone,
               })}
             </p>
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
               {messages.length === 0 ? (
                 <div className="rounded-[18px] border border-[#e0e0e0] bg-white p-4 text-sm text-[#4a4a4a]">
                   {t.chat.empty}
                 </div>
               ) : null}
-              {messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={
-                    message.role === "user"
-                      ? "ml-8 rounded-md bg-[#f15b43] px-3 py-2 text-sm text-white"
-                      : "mr-8 rounded-md border border-[#e0e0e0] bg-white px-3 py-2 text-sm text-[#1f2937]"
-                  }
-                >
-                  {message.parts.map((part, index) =>
-                    part.type === "text" ? (
-                      <span key={`${message.id}-${index}`}>{part.text}</span>
-                    ) : null,
-                  )}
-                </div>
-              ))}
+              {messages.map((message) => {
+                const text = messageText(message);
+
+                if (message.role === "user") {
+                  return (
+                    <Message key={message.id} align="end">
+                      <MessageAvatar>
+                        <DicebearAvatar
+                          seed={userSeed}
+                          alt={userSeed}
+                          size={32}
+                        />
+                      </MessageAvatar>
+                      <MessageContent>
+                        <Bubble align="end" variant="default">
+                          <BubbleContent>{text}</BubbleContent>
+                        </Bubble>
+                      </MessageContent>
+                    </Message>
+                  );
+                }
+
+                return (
+                  <Message key={message.id}>
+                    <MessageAvatar>
+                      <DicebearAvatar seed="VBYLD" alt="VBYLD" size={32} />
+                    </MessageAvatar>
+                    <MessageContent className="gap-2">
+                      <Bubble variant="muted">
+                        <BubbleContent className="whitespace-pre-wrap">
+                          {text}
+                        </BubbleContent>
+                      </Bubble>
+                      <MessageFooter className="gap-1 px-0">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Copy"
+                          onClick={() => {
+                            void navigator.clipboard.writeText(text);
+                          }}
+                        >
+                          <CopyIcon className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Retry"
+                          onClick={() => regenerate({ messageId: message.id })}
+                        >
+                          <RefreshCcwIcon className="h-4 w-4" />
+                        </Button>
+                      </MessageFooter>
+                    </MessageContent>
+                  </Message>
+                );
+              })}
             </div>
             <form
               className="flex gap-2 border-t border-[#e0e0e0] bg-white p-4"
