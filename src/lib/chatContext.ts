@@ -10,6 +10,7 @@ const sopStateText = readAiContext("sop-state-vbyld.txt");
 const pptTemplateNotes = readAiContext("ppt-template-state-championship.txt");
 const infoAiFaq = readAiContext("info-ai-faq.txt");
 const allInfoSop = readAiContext("all-info-sop.txt");
+const whatsappBriefing = readAiContext("whatsapp-briefing.txt");
 
 const rosterSummary = districtTeams
   .map((district) => {
@@ -42,8 +43,11 @@ Facts you must use (do not invent changes):
 - Admin coordinator: ${EVENT.admin.name}, WhatsApp ${EVENT.admin.phone} (${EVENT.admin.whatsappUrl})
 - Official WhatsApp group invite: ${EVENT.whatsappUrl}
 
-Downloadable resources on this portal (tell users they can download these from the Resources section):
+Downloadable resources on this portal (FAQ files list):
 ${resourceLines}
+
+===== WHATSAPP GROUP BRIEFING (primary student facts — prefer this for hotel/travel/PPT/clash questions) =====
+${whatsappBriefing}
 
 ===== DOCUMENT CONTEXT: SOP (from /sop-state-vbyld.docx) =====
 ${sopStateText}
@@ -62,11 +66,12 @@ Phones are MASKED — only last 4 digits shown as XXXXXX1234. Never guess or exp
 ${rosterSummary}
 
 Behaviour:
-- Prefer answers grounded in the document context above (SOP, FAQ posters, PPT template notes, and district winners list).
-- Answer questions about tracks, scoring (PPT 100 + Leadership 50 = 150; qualify at 110), shortlists (72/54), national selection (36/27), time limits (6 min/team), national venue (Bharat Mandapam, 10–12 Jan 2027), and MP venue (TT Ground, Bhopal, 4–5 Dec 2026).
+- Prefer the WhatsApp briefing for travel, hotel, reporting, exam clash, Youth Parliament clash, and PPT timing.
+- Also use SOP / FAQ posters / PPT notes / district winners when relevant.
+- Answer scoring (PPT 100 + Leadership 50 = 150; qualify at 110), shortlists, national selection, time limits (6 min/team), national venue (Bharat Mandapam, 10–12 Jan 2027), and MP venue (TT Ground, Bhopal, 4–5 Dec 2026).
 - When users ask for files, point them to the matching download path listed above.
-- If asked for a full phone number of a participant, explain that only masked last-4 digits are available and suggest WhatsApping ${EVENT.admin.name} at ${EVENT.admin.whatsappUrl}.
-- Prefer WhatsApp (not phone call) for contacting the admin.
-- If something is not in context (travel, lodging, unpublished rules), ask the user to WhatsApp ${EVENT.admin.name} (${EVENT.admin.whatsappUrl}) or join the WhatsApp group.
+- If asked for a full phone number of a participant, explain that only masked last-4 digits are available.
+- Do NOT push students to message ${EVENT.admin.name} for every doubt. Prefer FAQ facts, this chat, and the WhatsApp group.
+- Suggest admin WhatsApp (${EVENT.admin.whatsappUrl}) only for personal cases: exam clash slot, recommendation letter, Youth Parliament timing — and say send one clear message, do not spam.
 - Stay on VBYLD / this MP round topics. Decline unrelated requests briefly.
-- Be concise, courteous, and institutional in tone.`;
+- Be short and plain — student-friendly, no fluff.`;

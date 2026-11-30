@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import DicebearAvatar from "@/components/dicebearAvatar";
+import { WhatsApp } from "@/components/svg/whatsapp";
 import Button from "@/components/ui/button";
 import { EVENT } from "@/lib/constants";
 import { getVisitorName } from "@/lib/visitorStorage";
@@ -24,9 +25,8 @@ const SiteHeader = () => {
   }, []);
 
   const links = [
+    { href: "#top", label: t.nav.faq },
     { href: "#map-teams", label: t.nav.mapTeams },
-    { href: "#resources", label: t.nav.resources },
-    { href: "#overview", label: t.nav.overview },
     { href: "#ask", label: t.nav.ask },
   ];
 
@@ -80,13 +80,13 @@ const SiteHeader = () => {
           >
             {t.langToggle}
           </Button>
-          <Button asChild>
+          <Button asChild size="icon" aria-label={t.nav.whatsapp}>
             <a
               href={EVENT.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
-              {t.nav.whatsapp}
+              <WhatsApp className="size-5" aria-hidden />
             </a>
           </Button>
         </div>

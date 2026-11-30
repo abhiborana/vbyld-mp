@@ -6,7 +6,6 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import DicebearAvatar from "@/components/dicebearAvatar";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
-import Card, { CardTitle } from "@/components/ui/card";
 import Input from "@/components/ui/input";
 import Table, {
   TableBody,
@@ -113,81 +112,45 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
   const unmappedCount = rosterIdsWithoutGeo.filter((id) => byId.has(id)).length;
 
   return (
-    <section id="map-teams" className="mx-auto max-w-[1400px] px-4 py-16">
+    <section id="map-teams" className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
       <Badge>{t.map.badge}</Badge>
-      <h2 className="mt-3 text-3xl font-bold text-[#081854]">{t.map.title}</h2>
-      <p className="mt-2 max-w-2xl text-base text-[#4a4a4a]">{t.map.body}</p>
+      <h2 className="mt-2 text-2xl font-bold text-[#081854]">{t.map.title}</h2>
+      <p className="mt-1 text-sm text-[#4a4a4a]">{t.map.body}</p>
       {unmappedCount > 0 ? (
-        <p className="mt-3 text-sm text-[#005696]">
+        <p className="mt-2 text-xs text-[#005696]">
           {interpolate(t.map.unmapped, { count: unmappedCount })}
         </p>
       ) : null}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-        <Card className="hover:translate-y-0">
-          <svg
-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            role="img"
-            aria-label="Interactive map of Madhya Pradesh districts"
-            className="h-auto w-full"
-          >
-            {features.map((feature) => {
-              const id = feature.properties.id;
-              const hasTeams = byId.has(id);
-              const isSelected = selectedId === id;
-              const d = pathGen(feature as GeoPermissibleObjects) ?? "";
-              const pathClass = cn(
-                "stroke-white stroke-[0.8] outline-none transition-colors duration-200",
-                hasTeams
-                  ? "cursor-pointer fill-[#fde3dc] hover:fill-[#f15b43]/55 focus-visible:fill-[#f15b43]/55"
-                  : "fill-[#e8edf5]",
-                isSelected && "fill-[#f15b43]",
-              );
+      <div className="mt-5 overflow-hidden rounded-md border border-[#e0e0e0] bg-white">
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          role="img"
+          aria-label="Interactive map of Madhya Pradesh districts"
+          className="h-auto w-full"
+        >
+          {features.map((feature) => {
+            const id = feature.properties.id;
+            const hasTeams = byId.has(id);
+            const isSelected = selectedId === id;
+            const d = pathGen(feature as GeoPermissibleObjects) ?? "";
+            const pathClass = cn(
+              "stroke-white stroke-[0.8] outline-none transition-colors duration-200",
+              hasTeams
+                ? "cursor-pointer fill-[#fde3dc] hover:fill-[#f15b43]/55 focus-visible:fill-[#f15b43]/55"
+                : "fill-[#e8edf5]",
+              isSelected && "fill-[#f15b43]",
+            );
 
-              const centroid = pathGen.centroid(
-                feature as GeoPermissibleObjects,
-              );
-              const [cx, cy] = centroid;
-              const label = feature.properties.name;
-              const shortLabel =
-                label.length > 10 ? `${label.slice(0, 9)}…` : label;
+            const centroid = pathGen.centroid(feature as GeoPermissibleObjects);
+            const [cx, cy] = centroid;
+            const label = feature.properties.name;
+            const shortLabel =
+              label.length > 10 ? `${label.slice(0, 9)}…` : label;
 
-              if (!hasTeams) {
-                return (
-                  <g key={`${id}-${feature.properties.name}`}>
-                    <path d={d} className={pathClass} />
-                    {Number.isFinite(cx) && Number.isFinite(cy) ? (
-                      <text
-                        x={cx}
-                        y={cy}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        className="pointer-events-none fill-[#081854]/45 text-[7px] font-semibold"
-                      >
-                        {shortLabel}
-                      </text>
-                    ) : null}
-                  </g>
-                );
-              }
-
+            if (!hasTeams) {
               return (
-                // SVG districts cannot be native <button> elements.
-                // biome-ignore lint/a11y/useSemanticElements: map hit-target is an SVG group
-                <g
-                  key={`${id}-${feature.properties.name}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Select ${feature.properties.name}`}
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedId(id)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      setSelectedId(id);
-                    }
-                  }}
-                >
+                <g key={`${id}-${feature.properties.name}`}>
                   <path d={d} className={pathClass} />
                   {Number.isFinite(cx) && Number.isFinite(cy) ? (
                     <text
@@ -195,76 +158,107 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
                       y={cy}
                       textAnchor="middle"
                       dominantBaseline="middle"
-                      className={cn(
-                        "pointer-events-none text-[7.5px] font-bold",
-                        isSelected ? "fill-white" : "fill-[#081854]",
-                      )}
+                      className="pointer-events-none fill-[#081854]/45 text-[7px] font-semibold"
                     >
                       {shortLabel}
                     </text>
                   ) : null}
                 </g>
               );
-            })}
-          </svg>
-        </Card>
+            }
 
-        <Card className="hover:translate-y-0">
-          <CardTitle>
-            {selected ? selected.name : t.map.selectDistrict}
-          </CardTitle>
-          {selected ? (
-            <div className="mt-4 space-y-4">
-              {selected.teams.map((team) => (
-                <div key={team.id}>
-                  <p className="text-xs font-semibold tracking-[0.05em] text-[#bc4717] uppercase">
-                    {team.name}
-                  </p>
-                  <ul className="mt-2 space-y-2">
-                    {team.members.map((member) => (
-                      <li
-                        key={`${team.id}-${member.name}`}
-                        className="flex items-center justify-between gap-3 rounded-md bg-[#f8f9fa] px-3 py-2"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <DicebearAvatar
-                            seed={member.name}
-                            alt={member.name}
-                            size={28}
-                          />
-                          <span className="truncate font-medium text-[#081854]">
-                            {member.name}
-                          </span>
+            return (
+              // SVG districts cannot be native <button> elements.
+              // biome-ignore lint/a11y/useSemanticElements: map hit-target is an SVG group
+              <g
+                key={`${id}-${feature.properties.name}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Select ${feature.properties.name}`}
+                aria-pressed={isSelected}
+                onClick={() => setSelectedId(id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSelectedId(id);
+                  }
+                }}
+              >
+                <path d={d} className={pathClass} />
+                {Number.isFinite(cx) && Number.isFinite(cy) ? (
+                  <text
+                    x={cx}
+                    y={cy}
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    className={cn(
+                      "pointer-events-none text-[7.5px] font-bold",
+                      isSelected ? "fill-white" : "fill-[#081854]",
+                    )}
+                  >
+                    {shortLabel}
+                  </text>
+                ) : null}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div className="mt-5 rounded-md border border-[#e0e0e0] bg-white p-4">
+        <h3 className="text-lg font-bold text-[#081854]">
+          {selected
+            ? interpolate(t.map.selectedTitle, { name: selected.name })
+            : t.map.selectDistrict}
+        </h3>
+        {selected ? (
+          <div className="mt-3 space-y-4">
+            {selected.teams.map((team) => (
+              <div key={team.id}>
+                <p className="text-xs font-semibold tracking-[0.05em] text-[#bc4717] uppercase">
+                  {team.name}
+                </p>
+                <ul className="mt-2 space-y-2">
+                  {team.members.map((member) => (
+                    <li
+                      key={`${team.id}-${member.name}`}
+                      className="flex items-center justify-between gap-3 rounded-md bg-[#f8f9fa] px-3 py-2"
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <DicebearAvatar
+                          seed={member.name}
+                          alt={member.name}
+                          size={28}
+                        />
+                        <span className="truncate font-medium text-[#081854]">
+                          {member.name}
                         </span>
-                        <span className="shrink-0 font-mono text-sm text-[#4a4a4a]">
-                          {member.phoneMasked || "—"}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-3 text-[#4a4a4a]">{t.map.chooseHint}</p>
-          )}
-        </Card>
+                      </span>
+                      <span className="shrink-0 font-mono text-sm text-[#4a4a4a]">
+                        {member.phoneMasked || "—"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-[#4a4a4a]">{t.map.chooseHint}</p>
+        )}
       </div>
 
       <div className="mt-8">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-xl font-semibold text-[#081854]">
-            {t.map.tableTitle}
-          </h3>
+        <div className="mb-3 flex flex-col gap-3">
+          <h3 className="text-lg font-bold text-[#081854]">{t.map.tableTitle}</h3>
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t.map.searchPlaceholder}
-            className="max-w-sm"
             aria-label={t.map.searchPlaceholder}
           />
         </div>
-        <Card className="p-0 hover:translate-y-0">
+        <div className="overflow-hidden rounded-md border border-[#e0e0e0] bg-white">
           <Table>
             <TableHeader>
               <TableRow>
@@ -312,7 +306,7 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
               ) : null}
             </TableBody>
           </Table>
-          <div className="flex flex-col gap-3 border-t border-[#e0e0e0] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-[#e0e0e0] px-3 py-3">
             <p className="text-sm text-[#4a4a4a]">
               {interpolate(t.map.showing, {
                 from: rangeFrom,
@@ -320,15 +314,13 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
                 count: rows.length,
               })}
             </p>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-2 text-sm text-[#4a4a4a]">
                 <span>{t.map.pageSize}</span>
                 <select
                   className="h-9 rounded-md border border-[#bdbdbd] bg-white px-2 text-sm text-[#1f2937] outline-none focus:border-[#f15b43] focus:ring-2 focus:ring-[#f15b43]/25"
                   value={pageSize}
-                  onChange={(event) =>
-                    setPageSize(Number(event.target.value))
-                  }
+                  onChange={(event) => setPageSize(Number(event.target.value))}
                   aria-label={t.map.pageSize}
                 >
                   {PAGE_SIZE_OPTIONS.map((size) => (
@@ -348,6 +340,7 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
                 <Button
                   type="button"
                   variant="outline"
+                  className="h-9 px-3 text-sm"
                   disabled={currentPage <= 1}
                   onClick={() => setPage((prev) => Math.max(1, prev - 1))}
                 >
@@ -356,6 +349,7 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
                 <Button
                   type="button"
                   variant="outline"
+                  className="h-9 px-3 text-sm"
                   disabled={currentPage >= totalPages}
                   onClick={() =>
                     setPage((prev) => Math.min(totalPages, prev + 1))
@@ -366,8 +360,9 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
               </div>
             </div>
           </div>
-        </Card>
+        </div>
       </div>
+
     </section>
   );
 };
