@@ -35,11 +35,12 @@ import type { District } from "@/types/district";
 import type { ChangeRequest, RequestStatus } from "@/types/request";
 import { REQUEST_STATUSES } from "@/types/request";
 
-type RequestTab = "all" | "pending" | "cancelled" | "resolved";
+type RequestTab = "all" | "pending" | "review" | "cancelled" | "resolved";
 
 const REQUEST_TABS: Array<{ id: RequestTab; label: string }> = [
   { id: "all", label: "All" },
   { id: "pending", label: "Pending" },
+  { id: "review", label: "Review" },
   { id: "cancelled", label: "Cancelled" },
   { id: "resolved", label: "Resolved" },
 ];
@@ -51,7 +52,6 @@ type AdminPanelProps = {
 
 const matchesRequestTab = (status: RequestStatus, tab: RequestTab) => {
   if (tab === "all") return true;
-  if (tab === "pending") return status === "pending" || status === "review";
   return status === tab;
 };
 
@@ -74,8 +74,8 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
 
   const tabCounts = {
     all: requests.length,
-    pending: requests.filter((r) => matchesRequestTab(r.status, "pending"))
-      .length,
+    pending: requests.filter((r) => r.status === "pending").length,
+    review: requests.filter((r) => r.status === "review").length,
     cancelled: requests.filter((r) => r.status === "cancelled").length,
     resolved: requests.filter((r) => r.status === "resolved").length,
   };

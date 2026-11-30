@@ -1,5 +1,6 @@
 "use client";
 
+import DeveloperCredit from "@/components/developerCredit";
 import { WhatsApp } from "@/components/svg/whatsapp";
 import { EVENT } from "@/lib/constants";
 import { interpolate } from "@/lib/i18n/dictionaries";
@@ -11,7 +12,7 @@ const SiteFooter = () => {
 
   return (
     <footer className="mt-auto border-t border-[#e0e0e0] bg-[#081854] text-white">
-      <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-8">
+      <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
         <div>
           <p className="font-semibold">{EVENT.shortTitle} · Madhya Pradesh</p>
           <p className="mt-1 text-sm text-white/80">
@@ -42,6 +43,7 @@ const SiteFooter = () => {
             {EVENT.admin.phone}
           </a>
         </p>
+        <DeveloperCredit className="border-t border-white/15 pt-4" />
       </div>
     </footer>
   );

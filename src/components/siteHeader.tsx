@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import DeveloperCredit from "@/components/developerCredit";
 import { WhatsApp } from "@/components/svg/whatsapp";
 import Button from "@/components/ui/button";
 import { EVENT } from "@/lib/constants";
@@ -63,6 +64,11 @@ const SiteHeader = () => {
               <WhatsApp className="size-5" aria-hidden />
             </a>
           </Button>
+        </div>
+      </div>
+      <div className="border-t border-white/15 bg-[#081854]">
+        <div className="mx-auto flex max-w-[1400px] items-center px-4 py-2">
+          <DeveloperCredit />
         </div>
       </div>
     </header>
