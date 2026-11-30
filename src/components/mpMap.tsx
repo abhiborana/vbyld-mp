@@ -1,0 +1,272 @@
+"use client";
+
+import { type GeoPermissibleObjects, geoMercator, geoPath } from "d3-geo";
+import type { Feature, FeatureCollection, Geometry } from "geojson";
+import { useDeferredValue, useMemo, useState } from "react";
+import DicebearAvatar from "@/components/dicebearAvatar";
+import Badge from "@/components/ui/badge";
+import Card, { CardTitle } from "@/components/ui/card";
+import Input from "@/components/ui/input";
+import Table, {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { geoIdToRosterId, rosterIdsWithoutGeo } from "@/data/districtNameMap";
+import cn from "@/lib/cn";
+import { interpolate } from "@/lib/i18n/dictionaries";
+import { useLocale } from "@/providers/localeProvider";
+import type { District } from "@/types/district";
+
+type MapFeature = Feature<Geometry, { id: string; name: string }>;
+
+type MpMapProps = {
+  districts: District[];
+  geo: FeatureCollection;
+};
+
+const WIDTH = 640;
+const HEIGHT = 520;
+
+const MpMap = ({ districts, geo }: MpMapProps) => {
+  const { t } = useLocale();
+  const [selectedId, setSelectedId] = useState<string | null>("bhopal");
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
+
+  const byId = useMemo(() => {
+    const map = new Map<string, District>();
+    for (const d of districts) map.set(d.id, d);
+    return map;
+  }, [districts]);
+
+  const features = useMemo(() => {
+    return (geo.features as MapFeature[]).map((feature) => {
+      const rawId = feature.properties.id;
+      const id = geoIdToRosterId[rawId] ?? rawId;
+      return {
+        ...feature,
+        properties: { ...feature.properties, id },
+      };
+    });
+  }, [geo]);
+
+  const pathGen = useMemo(() => {
+    const projection = geoMercator().fitSize([WIDTH, HEIGHT], {
+      type: "FeatureCollection",
+      features,
+    } as FeatureCollection);
+    return geoPath(projection);
+  }, [features]);
+
+  const selected = selectedId ? byId.get(selectedId) : undefined;
+
+  const rows = useMemo(() => {
+    const q = deferredQuery.trim().toLowerCase();
+    const list: Array<{
+      districtId: string;
+      districtName: string;
+      teamName: string;
+      memberName: string;
+      phoneMasked: string;
+    }> = [];
+
+    for (const district of districts) {
+      for (const team of district.teams) {
+        for (const member of team.members) {
+          const hay =
+            `${district.name} ${team.name} ${member.name} ${member.phoneMasked}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          list.push({
+            districtId: district.id,
+            districtName: district.name,
+            teamName: team.name,
+            memberName: member.name,
+            phoneMasked: member.phoneMasked || "—",
+          });
+        }
+      }
+    }
+    return list;
+  }, [districts, deferredQuery]);
+
+  const unmappedCount = rosterIdsWithoutGeo.filter((id) => byId.has(id)).length;
+
+  return (
+    <section id="map-teams" className="mx-auto max-w-[1400px] px-4 py-16">
+      <Badge>{t.map.badge}</Badge>
+      <h2 className="mt-3 text-3xl font-bold text-[#081854]">{t.map.title}</h2>
+      <p className="mt-2 max-w-2xl text-base text-[#4a4a4a]">{t.map.body}</p>
+      {unmappedCount > 0 ? (
+        <p className="mt-3 text-sm text-[#005696]">
+          {interpolate(t.map.unmapped, { count: unmappedCount })}
+        </p>
+      ) : null}
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+        <Card className="hover:translate-y-0">
+          <svg
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            role="img"
+            aria-label="Interactive map of Madhya Pradesh districts"
+            className="h-auto w-full"
+          >
+            {features.map((feature) => {
+              const id = feature.properties.id;
+              const hasTeams = byId.has(id);
+              const isSelected = selectedId === id;
+              const d = pathGen(feature as GeoPermissibleObjects) ?? "";
+              const pathClass = cn(
+                "stroke-white stroke-[0.8] outline-none transition-colors duration-200",
+                hasTeams
+                  ? "cursor-pointer fill-[#fde3dc] hover:fill-[#f15b43]/55 focus-visible:fill-[#f15b43]/55"
+                  : "fill-[#e8edf5]",
+                isSelected && "fill-[#f15b43]",
+              );
+
+              if (!hasTeams) {
+                return (
+                  <path
+                    key={`${id}-${feature.properties.name}`}
+                    d={d}
+                    className={pathClass}
+                  />
+                );
+              }
+
+              return (
+                // SVG districts cannot be native <button> elements.
+                // biome-ignore lint/a11y/useSemanticElements: map hit-target is an SVG group
+                <g
+                  key={`${id}-${feature.properties.name}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Select ${feature.properties.name}`}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedId(id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedId(id);
+                    }
+                  }}
+                >
+                  <path d={d} className={pathClass} />
+                </g>
+              );
+            })}
+          </svg>
+        </Card>
+
+        <Card className="hover:translate-y-0">
+          <CardTitle>
+            {selected ? selected.name : t.map.selectDistrict}
+          </CardTitle>
+          {selected ? (
+            <div className="mt-4 space-y-4">
+              {selected.teams.map((team) => (
+                <div key={team.id}>
+                  <p className="text-xs font-semibold tracking-[0.05em] text-[#bc4717] uppercase">
+                    {team.name}
+                  </p>
+                  <ul className="mt-2 space-y-2">
+                    {team.members.map((member) => (
+                      <li
+                        key={`${team.id}-${member.name}`}
+                        className="flex items-center justify-between gap-3 rounded-md bg-[#f8f9fa] px-3 py-2"
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <DicebearAvatar
+                            seed={member.name}
+                            alt={member.name}
+                            size={28}
+                          />
+                          <span className="truncate font-medium text-[#081854]">
+                            {member.name}
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-mono text-sm text-[#4a4a4a]">
+                          {member.phoneMasked || "—"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 text-[#4a4a4a]">{t.map.chooseHint}</p>
+          )}
+        </Card>
+      </div>
+
+      <div className="mt-8">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h3 className="text-xl font-semibold text-[#081854]">
+            {t.map.tableTitle}
+          </h3>
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t.map.searchPlaceholder}
+            className="max-w-sm"
+            aria-label={t.map.searchPlaceholder}
+          />
+        </div>
+        <Card className="p-0 hover:translate-y-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t.map.columns.district}</TableHead>
+                <TableHead>{t.map.columns.team}</TableHead>
+                <TableHead>{t.map.columns.member}</TableHead>
+                <TableHead>{t.map.columns.phone}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow
+                  key={`${row.districtId}-${row.teamName}-${row.memberName}`}
+                  className={cn(
+                    "cursor-pointer",
+                    selectedId === row.districtId && "bg-[#fde3dc]",
+                  )}
+                  onClick={() => setSelectedId(row.districtId)}
+                >
+                  <TableCell className="font-medium">
+                    {row.districtName}
+                  </TableCell>
+                  <TableCell>{row.teamName}</TableCell>
+                  <TableCell>
+                    <span className="flex items-center gap-2">
+                      <DicebearAvatar
+                        seed={row.memberName}
+                        alt={row.memberName}
+                        size={28}
+                      />
+                      <span>{row.memberName}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="font-mono text-sm">
+                    {row.phoneMasked}
+                  </TableCell>
+                </TableRow>
+              ))}
+              {rows.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-[#4a4a4a]">
+                    {t.map.empty}
+                  </TableCell>
+                </TableRow>
+              ) : null}
+            </TableBody>
+          </Table>
+        </Card>
+      </div>
+    </section>
+  );
+};
+
+export default MpMap;
