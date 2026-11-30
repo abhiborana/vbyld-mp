@@ -5,6 +5,7 @@ import { Download, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import {
   adminAddMember,
   adminLogout,
@@ -59,7 +60,6 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
   const router = useRouter();
   const [requests, setRequests] = useState(initialRequests);
   const [roster, setRoster] = useState(districts);
-  const [message, setMessage] = useState<string | null>(null);
   const [requestTab, setRequestTab] = useState<RequestTab>("all");
   const [pending, startTransition] = useTransition();
   const [selectedDistrictId, setSelectedDistrictId] = useState(
@@ -116,7 +116,7 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
     startTransition(async () => {
       const result = await adminUpdateRequest(values);
       if (!result.ok) {
-        setMessage(result.error);
+        toast.error(result.error);
         return;
       }
       setRequests((prev) =>
@@ -124,7 +124,7 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
           row.id === result.request.id ? result.request : row,
         ),
       );
-      setMessage(
+      toast.success(
         `Updated ${result.request.id.slice(0, 8)}… → ${result.request.status}`,
       );
       setManagingRequestId(null);
@@ -135,7 +135,7 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
   const refreshData = () => {
     startTransition(() => {
       router.refresh();
-      setMessage("Refreshed requests and roster");
+      toast.success("Refreshed requests and roster");
     });
   };
 
@@ -143,10 +143,10 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
     startTransition(async () => {
       const result = await adminUpsertMember(values);
       if (!result.ok) {
-        setMessage(result.error);
+        toast.error(result.error);
         return;
       }
-      setMessage("Member updated on live roster");
+      toast.success("Member updated on live roster");
       setEditingMemberId(null);
       upsertForm.reset({ memberId: "", name: "", phone: "" });
       router.refresh();
@@ -157,10 +157,10 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
     startTransition(async () => {
       const result = await adminAddMember(values);
       if (!result.ok) {
-        setMessage(result.error);
+        toast.error(result.error);
         return;
       }
-      setMessage("Member added to live roster");
+      toast.success("Member added to live roster");
       setAddingTeamId(null);
       addForm.reset({ teamId: "", name: "", phone: "" });
       router.refresh();
@@ -182,7 +182,7 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
       rosterRowsToCsv(rows),
       "text/csv;charset=utf-8",
     );
-    setMessage(`Exported CSV · ${rows.length} members`);
+    toast.success(`Exported CSV · ${rows.length} members`);
   };
 
   const exportXlsx = () => {
@@ -205,9 +205,9 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
             type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           }),
         );
-        setMessage(`Exported XLSX · ${rows.length} members`);
+        toast.success(`Exported XLSX · ${rows.length} members`);
       } catch (error) {
-        setMessage(
+        toast.error(
           error instanceof Error ? error.message : "XLSX export failed",
         );
       }
@@ -246,12 +246,6 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
           </Button>
         </div>
       </div>
-
-      {message ? (
-        <p className="rounded-md border border-[#e0e0e0] bg-white px-3 py-2 text-sm text-[#081854]">
-          {message}
-        </p>
-      ) : null}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-[#081854]">Requests</h2>
@@ -451,13 +445,15 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
                           teamId: team.id,
                           isFinal: !team.isFinal,
                         });
-                        setMessage(
-                          result.ok
-                            ? team.isFinal
+                        if (result.ok) {
+                          toast.success(
+                            team.isFinal
                               ? "Team unlocked"
-                              : "Team marked final"
-                            : result.error,
-                        );
+                              : "Team marked final",
+                          );
+                        } else {
+                          toast.error(result.error);
+                        }
                         router.refresh();
                       });
                     }}
@@ -547,11 +543,11 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
                                   const result = await adminRemoveMember({
                                     memberId: member.id,
                                   });
-                                  setMessage(
-                                    result.ok
-                                      ? "Member removed"
-                                      : result.error,
-                                  );
+                                  if (result.ok) {
+                                    toast.success("Member removed");
+                                  } else {
+                                    toast.error(result.error);
+                                  }
                                   router.refresh();
                                 });
                               }}

@@ -5,6 +5,7 @@ import { PenLine } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { createChangeRequest } from "@/actions/requests";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -78,11 +79,13 @@ const RequestChangeSheet = ({
     const result = await createChangeRequest(values);
     if (!result.ok) {
       setSubmitError(result.error);
+      toast.error(result.error);
       return;
     }
     addStoredRequestId(result.request.id);
     setStoredRequesterName(values.requesterName);
     setCreatedId(result.request.id);
+    toast.success(t.request.success);
   });
 
   return (

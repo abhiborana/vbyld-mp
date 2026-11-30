@@ -1,3 +1,4 @@
+import Toaster from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import LocaleProvider from "@/providers/localeProvider";
@@ -28,6 +29,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => (
       <TooltipProvider>
         <LocaleProvider>{children}</LocaleProvider>
       </TooltipProvider>
+      <Toaster />
       <Analytics />
     </body>
   </html>
