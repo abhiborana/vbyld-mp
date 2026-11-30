@@ -42,6 +42,7 @@ export const dictionaries = {
         "update-name": "Update name",
         "update-mobile": "Update mobile",
         "finalize-team": "Finalize team",
+        "schedule-ppt-on-4th-dec": "Schedule PPT on 4th Dec",
       },
       statuses: {
         pending: "Pending",
@@ -176,7 +177,7 @@ export const dictionaries = {
     footer: {
       admin: "Admin",
       madeWith: "Made with love by",
-      developer: "@content_abhi",
+      developer: "@contest_abhi",
     },
     event: {
       round: "State Championship Round — Madhya Pradesh",
@@ -227,6 +228,7 @@ export const dictionaries = {
         "update-name": "नाम सुधार",
         "update-mobile": "मोबाइल सुधार",
         "finalize-team": "टीम फाइनल",
+        "schedule-ppt-on-4th-dec": "4 दिसंबर को PPT शेड्यूल",
       },
       statuses: {
         pending: "लंबित",
@@ -361,7 +363,7 @@ export const dictionaries = {
     footer: {
       admin: "एडमिन",
       madeWith: "प्यार से बनाया",
-      developer: "@content_abhi",
+      developer: "@contest_abhi",
     },
     event: {
       round: "राज्य चैंपियनशिप राउंड — मध्य प्रदेश",

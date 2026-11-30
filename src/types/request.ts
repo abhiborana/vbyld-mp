@@ -5,6 +5,7 @@ export const REQUEST_TYPES = [
   "update-name",
   "update-mobile",
   "finalize-team",
+  "schedule-ppt-on-4th-dec",
 ] as const;
 
 export type RequestType = (typeof REQUEST_TYPES)[number];
