@@ -11,7 +11,7 @@
     "convert:participants": "node scripts/convert-participants.mjs"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.125",
+    "@ai-sdk/google": "^4.0.128",
     "@ai-sdk/react": "^4.0.189",
     "@hookform/resolvers": "^7.0.9",
     "@radix-ui/react-dialog": "^1.3.1",

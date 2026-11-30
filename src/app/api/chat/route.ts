@@ -1,4 +1,4 @@
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { chatSystemPrompt } from "@/lib/chatContext";
 
@@ -8,7 +8,7 @@ export const POST = async (req: Request) => {
   const { messages }: { messages: UIMessage[] } = await req.json();
 
   const result = streamText({
-    model: openai("gpt-5-nano"),
+    model: google("gemini-2.5-flash-lite"),
     system: chatSystemPrompt,
     messages: await convertToModelMessages(messages),
   });

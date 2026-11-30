@@ -7,11 +7,11 @@ Info portal for **Viksit Bharat Young Leaders Dialogue** Madhya Pradesh State Ch
 ```bash
 pnpm install
 cp .env.example .env.local
-# Set OPENAI_API_KEY, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+# Set GOOGLE_GENERATIVE_AI_API_KEY, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 pnpm dev
 ```
 
-Visitor name/district capture writes to Supabase table `vbyld-data` after 30 seconds on the site (name required). Use the header **हिन्दी / English** toggle for language. Participant and visitor avatars use DiceBear pixel-art. Chatbot runs on OpenAI `gpt-5-nano`. Venue: TT Ground, Bhopal.
+Visitor name/district capture writes to Supabase table `vbyld-data` after 30 seconds on the site (name required). Use the header **हिन्दी / English** toggle for language. Participant and visitor avatars use DiceBear pixel-art. Chatbot runs on Gemini. Venue: TT Ground, Bhopal.
 
 ## Scripts
 
