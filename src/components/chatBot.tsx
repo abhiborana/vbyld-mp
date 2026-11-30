@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/tooltip";
 import { EVENT } from "@/lib/constants";
 import { interpolate } from "@/lib/i18n/dictionaries";
-import { getVisitorName } from "@/lib/visitorStorage";
+import { getStoredRequesterName } from "@/lib/requestStorage";
 import { useLocale } from "@/providers/localeProvider";
 
 const messageText = (message: {
@@ -69,22 +69,10 @@ const MessageAction = ({ label, children, ...props }: MessageActionProps) => (
 const ChatBot = () => {
   const { t } = useLocale();
   const [input, setInput] = useState("");
-  const [visitorName, setVisitorName] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const { messages, sendMessage, regenerate, status } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
-
-  useEffect(() => {
-    const sync = () => setVisitorName(getVisitorName());
-    sync();
-    window.addEventListener("storage", sync);
-    window.addEventListener("vbyld-visitor-updated", sync);
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("vbyld-visitor-updated", sync);
-    };
-  }, []);
 
   useEffect(() => {
     if (!copiedId) return;
@@ -99,7 +87,7 @@ const ChatBot = () => {
   const showThinking =
     status === "submitted" ||
     (status === "streaming" && lastAssistantText.trim().length === 0);
-  const userSeed = visitorName?.trim() || "guest";
+  const userSeed = getStoredRequesterName().trim() || "guest";
 
   return (
     <div id="ask" className="fixed right-4 bottom-4 z-50">

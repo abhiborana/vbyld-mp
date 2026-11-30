@@ -1,11 +1,16 @@
 "use client";
 
 import { ChevronDown, FileText, MapPin } from "lucide-react";
+import type { ReactNode } from "react";
 import Button from "@/components/ui/button";
 import { EVENT, RESOURCES } from "@/lib/constants";
 import { useLocale } from "@/providers/localeProvider";
 
-const FaqSection = () => {
+type FaqSectionProps = {
+  requestCta?: ReactNode;
+};
+
+const FaqSection = ({ requestCta }: FaqSectionProps) => {
   const { t } = useLocale();
 
   return (
@@ -31,6 +36,8 @@ const FaqSection = () => {
           {t.event.venue}
         </a>
       </div>
+
+      {requestCta ? <div className="mt-5">{requestCta}</div> : null}
 
       <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {t.faq.quickFacts.map((fact) => (

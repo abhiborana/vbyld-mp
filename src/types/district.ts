@@ -1,11 +1,14 @@
 export type Member = {
+  id: string;
   name: string;
   phoneMasked: string;
 };
 
 export type Team = {
   id: string;
+  teamKey: string;
   name: string;
+  isFinal: boolean;
   members: Member[];
 };
 

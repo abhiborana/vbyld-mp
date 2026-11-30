@@ -4,6 +4,7 @@ import { type GeoPermissibleObjects, geoMercator, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import DicebearAvatar from "@/components/dicebearAvatar";
+import RequestChangeSheet from "@/components/requestChangeSheet";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -206,22 +207,36 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
       </div>
 
       <div className="mt-5 rounded-md border border-[#e0e0e0] bg-white p-4">
-        <h3 className="text-lg font-bold text-[#081854]">
-          {selected
-            ? interpolate(t.map.selectedTitle, { name: selected.name })
-            : t.map.selectDistrict}
-        </h3>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h3 className="text-lg font-bold text-[#081854]">
+            {selected
+              ? interpolate(t.map.selectedTitle, { name: selected.name })
+              : t.map.selectDistrict}
+          </h3>
+          <RequestChangeSheet
+            districts={districts}
+            defaultDistrictId={selectedId ?? undefined}
+            className="h-9 px-3 text-sm"
+          />
+        </div>
         {selected ? (
           <div className="mt-3 space-y-4">
             {selected.teams.map((team) => (
               <div key={team.id}>
-                <p className="text-xs font-semibold tracking-[0.05em] text-[#bc4717] uppercase">
-                  {team.name}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-semibold tracking-[0.05em] text-[#bc4717] uppercase">
+                    {team.name}
+                  </p>
+                  {team.isFinal ? (
+                    <span className="rounded bg-[#081854] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">
+                      {t.map.finalBadge}
+                    </span>
+                  ) : null}
+                </div>
                 <ul className="mt-2 space-y-2">
                   {team.members.map((member) => (
                     <li
-                      key={`${team.id}-${member.name}`}
+                      key={member.id}
                       className="flex items-center justify-between gap-3 rounded-md bg-[#f8f9fa] px-3 py-2"
                     >
                       <span className="flex min-w-0 items-center gap-2">
