@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -67,6 +67,9 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
   );
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
   const [addingTeamId, setAddingTeamId] = useState<string | null>(null);
+  const [managingRequestId, setManagingRequestId] = useState<string | null>(
+    null,
+  );
 
   const filteredRequests = requests.filter((request) =>
     matchesRequestTab(request.status, requestTab),
@@ -124,9 +127,17 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
       setMessage(
         `Updated ${result.request.id.slice(0, 8)}… → ${result.request.status}`,
       );
+      setManagingRequestId(null);
       router.refresh();
     });
   });
+
+  const refreshData = () => {
+    startTransition(() => {
+      router.refresh();
+      setMessage("Refreshed requests and roster");
+    });
+  };
 
   const onUpsert = upsertForm.handleSubmit((values) => {
     startTransition(async () => {
@@ -207,19 +218,33 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-[#081854]">Admin · requests</h1>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={() => {
-            startTransition(async () => {
-              await adminLogout();
-              router.refresh();
-            });
-          }}
-        >
-          Log out
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={refreshData}
+          >
+            <RefreshCw
+              className={cn("size-4", pending && "animate-spin")}
+              aria-hidden
+            />
+            Refresh
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() => {
+              startTransition(async () => {
+                await adminLogout();
+                router.refresh();
+              });
+            }}
+          >
+            Log out
+          </Button>
+        </div>
       </div>
 
       {message ? (
@@ -296,6 +321,7 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
                       adminNote: request.adminNote ?? "",
                     });
                     setSelectedDistrictId(request.districtId);
+                    setManagingRequestId(request.id);
                   }}
                 >
                   Manage this request
@@ -306,38 +332,50 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
         )}
       </section>
 
-      <section className="rounded-md border border-[#e0e0e0] bg-white p-4">
-        <h2 className="text-lg font-semibold text-[#081854]">Set status</h2>
-        <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={onStatus}>
-          <label className="space-y-1 text-sm sm:col-span-2">
-            <span className="font-semibold">Request id</span>
-            <Input {...statusForm.register("id")} />
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-semibold">Status</span>
-            <select
-              className="h-10 w-full rounded-md border border-[#bdbdbd] px-3"
-              {...statusForm.register("status")}
+      {managingRequestId ? (
+        <section className="rounded-md border border-[#e0e0e0] bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-[#081854]">Set status</h2>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-8 px-2 text-xs"
+              onClick={() => setManagingRequestId(null)}
             >
-              {REQUEST_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-1 text-sm sm:col-span-2">
-            <span className="font-semibold">Admin note</span>
-            <textarea
-              className="min-h-20 w-full rounded-md border border-[#bdbdbd] px-3 py-2 text-sm"
-              {...statusForm.register("adminNote")}
-            />
-          </label>
-          <Button type="submit" disabled={pending}>
-            Save status
-          </Button>
-        </form>
-      </section>
+              Close
+            </Button>
+          </div>
+          <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={onStatus}>
+            <label className="space-y-1 text-sm sm:col-span-2">
+              <span className="font-semibold">Request id</span>
+              <Input {...statusForm.register("id")} readOnly />
+            </label>
+            <label className="space-y-1 text-sm">
+              <span className="font-semibold">Status</span>
+              <select
+                className="h-10 w-full rounded-md border border-[#bdbdbd] px-3"
+                {...statusForm.register("status")}
+              >
+                {REQUEST_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-sm sm:col-span-2">
+              <span className="font-semibold">Admin note</span>
+              <textarea
+                className="min-h-20 w-full rounded-md border border-[#bdbdbd] px-3 py-2 text-sm"
+                {...statusForm.register("adminNote")}
+              />
+            </label>
+            <Button type="submit" disabled={pending}>
+              Save status
+            </Button>
+          </form>
+        </section>
+      ) : null}
 
       <section className="rounded-md border border-[#e0e0e0] bg-white p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
