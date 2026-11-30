@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -14,6 +15,14 @@ import {
 } from "@/actions/admin";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import cn from "@/lib/cn";
+import {
+  buildRosterExportRows,
+  downloadBlobFile,
+  downloadTextFile,
+  rosterRowsToCsv,
+  rosterRowsToSheetMatrix,
+} from "@/lib/exportRoster";
 import {
   adminAddMemberSchema,
   type AdminAddMemberValues,
@@ -22,7 +31,6 @@ import {
   adminUpsertMemberSchema,
   type AdminUpsertMemberValues,
 } from "@/schemas/admin";
-import cn from "@/lib/cn";
 import type { District } from "@/types/district";
 import type { ChangeRequest, RequestStatus } from "@/types/request";
 import { REQUEST_STATUSES } from "@/types/request";
@@ -147,6 +155,53 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
       router.refresh();
     });
   });
+
+  const exportStamp = () => {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  const exportCsv = () => {
+    const rows = buildRosterExportRows(roster);
+    downloadTextFile(
+      `vbyld-mp-teams-${exportStamp()}.csv`,
+      rosterRowsToCsv(rows),
+      "text/csv;charset=utf-8",
+    );
+    setMessage(`Exported CSV · ${rows.length} members`);
+  };
+
+  const exportXlsx = () => {
+    startTransition(async () => {
+      try {
+        const XLSX = await import("xlsx");
+        const rows = buildRosterExportRows(roster);
+        const sheet = XLSX.utils.aoa_to_sheet(rosterRowsToSheetMatrix(rows));
+        const book = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(book, sheet, "Teams");
+        const buffer = new Uint8Array(
+          XLSX.write(book, {
+            bookType: "xlsx",
+            type: "array",
+          }) as ArrayLike<number>,
+        );
+        downloadBlobFile(
+          `vbyld-mp-teams-${exportStamp()}.xlsx`,
+          new Blob([buffer], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          }),
+        );
+        setMessage(`Exported XLSX · ${rows.length} members`);
+      } catch (error) {
+        setMessage(
+          error instanceof Error ? error.message : "XLSX export failed",
+        );
+      }
+    });
+  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
@@ -285,12 +340,33 @@ const AdminPanel = ({ initialRequests, districts }: AdminPanelProps) => {
       </section>
 
       <section className="rounded-md border border-[#e0e0e0] bg-white p-4">
-        <h2 className="text-lg font-semibold text-[#081854]">
-          Apply to live roster
-        </h2>
-        <p className="mt-1 text-sm text-[#4a4a4a]">
-          Edit / add members inline on the team below.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold text-[#081854]">
+              Apply to live roster
+            </h2>
+            <p className="mt-1 text-sm text-[#4a4a4a]">
+              Edit / add members inline. Export is A–Z by district, Team 1 then
+              Team 2.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" className="h-9" onClick={exportCsv}>
+              <Download className="size-4" aria-hidden />
+              Export CSV
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="h-9"
+              disabled={pending}
+              onClick={exportXlsx}
+            >
+              <Download className="size-4" aria-hidden />
+              Export XLSX
+            </Button>
+          </div>
+        </div>
 
         <label className="mt-4 block space-y-1 text-sm">
           <span className="font-semibold">District</span>
