@@ -1,8 +1,9 @@
-import { cn } from "@/lib/utils";
-import LocaleProvider from "@/providers/localeProvider";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import LocaleProvider from "@/providers/localeProvider";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -23,7 +24,9 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => (
     className={cn(poppins.variable, "h-full font-sans antialiased")}
   >
     <body className="flex min-h-full flex-col bg-[#fafafa] font-sans text-[#1f2937]">
-      <LocaleProvider>{children}</LocaleProvider>
+      <TooltipProvider>
+        <LocaleProvider>{children}</LocaleProvider>
+      </TooltipProvider>
       <Analytics />
     </body>
   </html>

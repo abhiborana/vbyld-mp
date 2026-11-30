@@ -54,6 +54,11 @@ export const dictionaries = {
         phone: "Phone",
       },
       empty: "No matching participants.",
+      pageSize: "Rows per page",
+      prev: "Previous",
+      next: "Next",
+      pageOf: "Page {page} of {total}",
+      showing: "Showing {from}–{to} of {count}",
     },
     resources: {
       badge: "Downloads",
@@ -93,6 +98,7 @@ export const dictionaries = {
         "Try: “When is the MP state championship?” or “Who is selected from Bhopal?”",
       placeholder: "Ask a question…",
       send: "Send",
+      thinking: "Thinking…",
     },
     footer: {
       admin: "Admin",
@@ -170,6 +176,11 @@ export const dictionaries = {
         phone: "फ़ोन",
       },
       empty: "कोई मेल खाता प्रतिभागी नहीं।",
+      pageSize: "प्रति पृष्ठ पंक्तियाँ",
+      prev: "पिछला",
+      next: "अगला",
+      pageOf: "पृष्ठ {page} / {total}",
+      showing: "{count} में से {from}–{to} दिख रहे हैं",
     },
     resources: {
       badge: "डाउनलोड",
@@ -207,6 +218,7 @@ export const dictionaries = {
       empty: "कोशिश करें: “म.प्र. राज्य चैंपियनशिप कब है?” या “भोपाल से कौन चयनित है?”",
       placeholder: "अपना प्रश्न लिखें…",
       send: "भेजें",
+      thinking: "सोच रहा हूँ…",
     },
     footer: {
       admin: "प्रशासक",

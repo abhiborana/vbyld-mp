@@ -2,9 +2,10 @@
 
 import { type GeoPermissibleObjects, geoMercator, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import DicebearAvatar from "@/components/dicebearAvatar";
 import Badge from "@/components/ui/badge";
+import Button from "@/components/ui/button";
 import Card, { CardTitle } from "@/components/ui/card";
 import Input from "@/components/ui/input";
 import Table, {
@@ -29,11 +30,15 @@ type MpMapProps = {
 
 const WIDTH = 640;
 const HEIGHT = 520;
+const PAGE_SIZE_OPTIONS = [10, 15, 20] as const;
+const DEFAULT_PAGE_SIZE = 15;
 
 const MpMap = ({ districts, geo }: MpMapProps) => {
   const { t } = useLocale();
   const [selectedId, setSelectedId] = useState<string | null>("bhopal");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
   const deferredQuery = useDeferredValue(query);
 
   const byId = useMemo(() => {
@@ -91,6 +96,19 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
     }
     return list;
   }, [districts, deferredQuery]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [deferredQuery, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return rows.slice(start, start + pageSize);
+  }, [rows, currentPage, pageSize]);
+  const rangeFrom = rows.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeTo = Math.min(currentPage * pageSize, rows.length);
 
   const unmappedCount = rosterIdsWithoutGeo.filter((id) => byId.has(id)).length;
 
@@ -257,7 +275,7 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row) => (
+              {pageRows.map((row) => (
                 <TableRow
                   key={`${row.districtId}-${row.teamName}-${row.memberName}`}
                   className={cn(
@@ -285,7 +303,7 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
                   </TableCell>
                 </TableRow>
               ))}
-              {rows.length === 0 ? (
+              {pageRows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center text-[#4a4a4a]">
                     {t.map.empty}
@@ -294,6 +312,60 @@ const MpMap = ({ districts, geo }: MpMapProps) => {
               ) : null}
             </TableBody>
           </Table>
+          <div className="flex flex-col gap-3 border-t border-[#e0e0e0] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-[#4a4a4a]">
+              {interpolate(t.map.showing, {
+                from: rangeFrom,
+                to: rangeTo,
+                count: rows.length,
+              })}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-sm text-[#4a4a4a]">
+                <span>{t.map.pageSize}</span>
+                <select
+                  className="h-9 rounded-md border border-[#bdbdbd] bg-white px-2 text-sm text-[#1f2937] outline-none focus:border-[#f15b43] focus:ring-2 focus:ring-[#f15b43]/25"
+                  value={pageSize}
+                  onChange={(event) =>
+                    setPageSize(Number(event.target.value))
+                  }
+                  aria-label={t.map.pageSize}
+                >
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="text-sm font-medium text-[#081854]">
+                {interpolate(t.map.pageOf, {
+                  page: currentPage,
+                  total: totalPages,
+                })}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                >
+                  {t.map.prev}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={currentPage >= totalPages}
+                  onClick={() =>
+                    setPage((prev) => Math.min(totalPages, prev + 1))
+                  }
+                >
+                  {t.map.next}
+                </Button>
+              </div>
+            </div>
+          </div>
         </Card>
       </div>
     </section>

@@ -16,12 +16,12 @@ const HomePage = () => (
     <SiteHeader />
     <main>
       <Hero />
-      <EventInfo />
       <MpMap
         districts={districtTeams as District[]}
         geo={mpDistricts as FeatureCollection}
       />
       <Resources />
+      <EventInfo />
     </main>
     <SiteFooter />
     <ChatBot />

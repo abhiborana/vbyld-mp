@@ -24,9 +24,9 @@ const SiteHeader = () => {
   }, []);
 
   const links = [
-    { href: "#overview", label: t.nav.overview },
     { href: "#map-teams", label: t.nav.mapTeams },
     { href: "#resources", label: t.nav.resources },
+    { href: "#overview", label: t.nav.overview },
     { href: "#ask", label: t.nav.ask },
   ];
 

@@ -13,7 +13,8 @@
       "!.next",
       "!dist",
       "!build",
-      "!src/data/*.json"
+      "!src/data/*.json",
+      "!src/data/ai-context/**"
     ]
   },
   "formatter": {

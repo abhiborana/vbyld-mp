@@ -16,6 +16,7 @@ Visitor name/district capture writes to Supabase table `vbyld-data` after 30 sec
 ## Scripts
 
 - `pnpm convert:participants` — regenerate `src/data/districtTeams.json` from the Excel in `public/` (phones masked to last 4 digits).
+- `pnpm build:ai-context` — refresh SOP/PPT text extracts under `src/data/ai-context/` for the chatbot.
 
 ## Stack
 
