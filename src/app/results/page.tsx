@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import DeveloperCredit from "@/components/developerCredit";
 import ResultsPrank from "@/components/resultsPrank";
-import SiteFooter from "@/components/siteFooter";
 import SiteHeader from "@/components/siteHeader";
 import { EVENT } from "@/lib/constants";
 
@@ -60,7 +60,14 @@ const ResultsPage = () => (
     <main>
       <ResultsPrank />
     </main>
-    <SiteFooter />
+    <footer className="mt-auto border-t border-[#e0e0e0] bg-[#081854] text-white">
+      <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-8">
+        <p className="text-sm text-white/80">
+          Mock results page · not affiliated with official VBYLD administration.
+        </p>
+        <DeveloperCredit className="border-t border-white/15 pt-4" />
+      </div>
+    </footer>
   </>
 );
 

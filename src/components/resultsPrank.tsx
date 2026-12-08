@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useEffectEvent, useState } from "react";
+import { DEVELOPER_URL } from "@/components/developerCredit";
 import Button from "@/components/ui/button";
 
 const MESSAGES = [
@@ -171,10 +172,28 @@ const ResultsPrank = () => {
         </output>
       ) : null}
 
-      <p className="mt-10 text-center text-xs text-[#9ca3af]">
-        This page is a holding screen. Real results will be shared through
-        official channels when declared.
-      </p>
+      <aside className="mt-10 w-full rounded-xl border border-dashed border-[#f15b43]/50 bg-[#f15b43]/08 px-4 py-5 text-center">
+        <p className="text-sm font-semibold text-[#081854]">
+          This is a mock website — not an official VBYLD / My Bharat portal.
+        </p>
+        <p className="mt-2 text-sm text-[#4a4a4a]">
+          Looking for fun & entertainment? Follow{" "}
+          <a
+            href={DEVELOPER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[#f15b43] underline underline-offset-2 hover:text-[#bc4717]"
+          >
+            @yuvagotlatent
+          </a>{" "}
+          on Instagram.
+        </p>
+        <Button asChild className="mt-4">
+          <a href={DEVELOPER_URL} target="_blank" rel="noopener noreferrer">
+            Follow @yuvagotlatent ✨
+          </a>
+        </Button>
+      </aside>
     </section>
   );
 };
