@@ -4,7 +4,7 @@ import cn from "@/lib/cn";
 import { useLocale } from "@/providers/localeProvider";
 import { Heart } from "lucide-react";
 
-export const DEVELOPER_URL = "https://www.instagram.com/contest_abhi";
+export const DEVELOPER_URL = "https://www.instagram.com/yuvagotlatent";
 
 type DeveloperCreditProps = {
   className?: string;

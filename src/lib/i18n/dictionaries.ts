@@ -177,7 +177,7 @@ export const dictionaries = {
     footer: {
       admin: "Admin",
       madeWith: "Made with love by",
-      developer: "@contest_abhi",
+      developer: "@yuvagotlatent",
     },
     event: {
       round: "State Championship Round — Madhya Pradesh",
@@ -363,7 +363,7 @@ export const dictionaries = {
     footer: {
       admin: "एडमिन",
       madeWith: "प्यार से बनाया",
-      developer: "@contest_abhi",
+      developer: "@yuvagotlatent",
     },
     event: {
       round: "राज्य चैंपियनशिप राउंड — मध्य प्रदेश",
