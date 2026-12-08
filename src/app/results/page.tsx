@@ -1,23 +1,24 @@
 import type { Metadata } from "next";
 import DeveloperCredit from "@/components/developerCredit";
-import ResultsPrank from "@/components/resultsPrank";
+import ResultsAnnouncement from "@/components/resultsAnnouncement";
 import SiteHeader from "@/components/siteHeader";
 import { EVENT } from "@/lib/constants";
 
 const title =
-  "Results Announcement | State Championship PPT Round | VBYLD 2027 MP";
+  "Top 36 Results Out | State Championship PPT Round | VBYLD 2027 MP";
 const description =
-  "Results announcement for Viksit Bharat Young Leaders Dialogue (VBYLD) Madhya Pradesh State Championship PPT Round. Check PPT challenge outcomes, selected teams, and official updates.";
+  "Official Top 36 shortlist for Viksit Bharat Young Leaders Dialogue (VBYLD) 2027 national level round from the Madhya Pradesh State Championship PPT Round — plus waiting list.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
     "VBYLD results",
-    "VBYLD 2027",
+    "VBYLD 2027 Top 36",
     "State Championship PPT Round",
     "Madhya Pradesh",
     "results announcement",
+    "national level shortlist",
     "Viksit Bharat Young Leaders Dialogue",
     "PPT challenge results",
     "MP State Championship",
@@ -58,7 +59,7 @@ const ResultsPage = () => (
   <>
     <SiteHeader />
     <main>
-      <ResultsPrank />
+      <ResultsAnnouncement />
     </main>
     <footer className="mt-auto border-t border-[#e0e0e0] bg-[#081854] text-white">
       <div className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-8">

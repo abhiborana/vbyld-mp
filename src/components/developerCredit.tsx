@@ -1,10 +1,11 @@
 "use client";
 
-import cn from "@/lib/cn";
-import { useLocale } from "@/providers/localeProvider";
 import { Heart } from "lucide-react";
+import cn from "@/lib/cn";
+import { DEVELOPER_INSTAGRAM_URL } from "@/lib/constants";
+import { useLocale } from "@/providers/localeProvider";
 
-export const DEVELOPER_URL = "https://www.instagram.com/yuvagotlatent";
+export const DEVELOPER_URL = DEVELOPER_INSTAGRAM_URL;
 
 type DeveloperCreditProps = {
   className?: string;

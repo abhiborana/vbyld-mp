@@ -17,6 +17,9 @@ export const EVENT = {
   },
 } as const;
 
+export const DEVELOPER_INSTAGRAM_URL =
+  "https://www.instagram.com/yuvagotlatent";
+
 export const RESOURCES = [
   {
     id: "sop",
@@ -34,6 +37,14 @@ export const RESOURCES = [
   },
   {
     id: "results",
+    title: "Top 36 shortlist (national round)",
+    description:
+      "State Championship PPT shortlist for VBYLD 2027 national level round.",
+    href: "/top-36-shortlist-vbyld-2027.pdf",
+    type: "PDF",
+  },
+  {
+    id: "results-district",
     title: "Top 6 participants (district MP)",
     description: "District PPT challenge result list for Madhya Pradesh.",
     href: "/top-6-participants-district-mp.xlsx",
