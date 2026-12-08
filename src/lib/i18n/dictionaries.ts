@@ -151,6 +151,10 @@ export const dictionaries = {
           description: "Use this format for your presentation.",
         },
         results: {
+          title: "Top 36 shortlist (national round)",
+          description: "National level shortlist from the state PPT round.",
+        },
+        "results-district": {
           title: "Top 6 participants (district MP)",
           description: "District PPT result list.",
         },
@@ -337,6 +341,10 @@ export const dictionaries = {
           description: "प्रेजेंटेशन के लिए यही फॉर्मेट।",
         },
         results: {
+          title: "शीर्ष 36 शॉर्टलिस्ट (राष्ट्रीय राउंड)",
+          description: "राज्य पीपीटी राउंड से राष्ट्रीय शॉर्टलिस्ट।",
+        },
+        "results-district": {
           title: "शीर्ष 6 प्रतिभागी (ज़िला म.प्र.)",
           description: "ज़िला पीपीटी रिजल्ट लिस्ट।",
         },
